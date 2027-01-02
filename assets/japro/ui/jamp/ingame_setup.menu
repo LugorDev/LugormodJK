@@ -3062,6 +3062,8 @@
 			name				drawracersinffa
 			group				visuals
 	  		type				ITEM_TYPE_CHECKBOX
+			cvarTest "ui_isJAPro"
+			showCvar { "1" }
 			text				"Hide Racers in FFA:"
 			cvar				"cg_stylePlayer"
 			bitMask				"3"
@@ -3084,6 +3086,8 @@
 			name				hidenonracersifracer
 			group				visuals
 	  		type				ITEM_TYPE_CHECKBOX
+			cvarTest "ui_isJAPro"
+			showCvar { "1" }
 			text				"Hide non racers if racer:"
 			cvar				"cg_stylePlayer"
 			bitMask				"4"
@@ -3106,6 +3110,8 @@
 			name				hideracersifracer
 			group				visuals
 	  		type				ITEM_TYPE_CHECKBOX
+			cvarTest "ui_isJAPro"
+			showCvar { "1" }
 			text				"Hide racers if racer:"
 			cvar				"cg_stylePlayer"
 			bitMask				"5"
@@ -4765,6 +4771,8 @@
 			name				autorace
 			group				options
 	  		type				ITEM_TYPE_MULTI
+			cvarTest "ui_isJAPro"
+			showCvar { "1" }
 			text				"Auto Record Race:"
 			cvar				"cg_autoRecordRaceDemo"
 			cvarFloatList

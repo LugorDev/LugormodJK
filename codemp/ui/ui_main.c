@@ -7220,45 +7220,23 @@ void UI_GetNetworkSetup ( void ) {
 	trap->Cvar_Set ( "ui_cl_maxpackets",			UI_Cvar_VariableString ( "cl_maxpackets" ) );
 }
 
-// If the game type is siege, hide the addbot button. I would have done a cvar text on that item,
-// but it already had one on it.
-static void UI_SetBotButton ( void )
+// Keep local game actions independent of the connected mod's tools.
+static void UI_SetBotButton( void )
 {
-	int gameType = trap->Cvar_VariableValue( "g_gametype" );
-	int server;
-	menuDef_t *menu;
-	itemDef_t *item;
-	char *name = "addBot";
+	menuDef_t *menu = Menu_GetFocused();
+	char info[MAX_INFO_STRING] = {0};
+	if (!menu) return;
 
-	server = trap->Cvar_VariableValue( "sv_running" );
-
-	// Voice Chat and local Add Bot already share the fourth slot.
-	menu = Menu_GetFocused();
-	if (menu) {
-		char info[MAX_INFO_STRING];
-		trap->GetConfigString(CS_SERVERINFO, info, sizeof(info));
-		qboolean enabled = !strcmp(Info_ValueForKey(info, "lmdAch"), "1");
-		qboolean occupied = server || (gameType >= 6 && gameType <= 8);
-		Menu_ShowItemByName(menu, "lmdTop", enabled && !occupied);
-		Menu_ShowItemByName(menu, "lmdBelow", enabled && occupied);
-	}
-
-	// If in siege or a client, don't show add bot button
-	if ((gameType==GT_SIEGE) || (server==0))	// If it's not siege, don't worry about it
-	{
-		menu = Menu_GetFocused();	// Get current menu (either video or ingame video, I would assume)
-
-		if (!menu)
-		{
-			return;
-		}
-
-		item = Menu_FindItemByName(menu, name);
-		if (item)
-		{
-			Menu_ShowItemByName(menu, name, qfalse);
-		}
-	}
+	trap->GetConfigString(CS_SERVERINFO, info, sizeof(info));
+	const qboolean lmd = !strcmp(Info_ValueForKey(info, "lmdAch"), "1");
+	const qboolean japro = !lmd && !Q_stricmpn(Info_ValueForKey(info, "gamename"), "japro", 5);
+	Menu_ShowItemByName(menu, "lmdTools", lmd);
+	Menu_ShowItemByName(menu, "account", japro);
+	Menu_ShowItemByName(menu, "race", japro);
+	Menu_ShowItemByName(menu, "strafeHelper", japro);
+	Menu_ShowItemByName(menu, "printstats", japro);
+	Menu_ShowItemByName(menu, "addBot", trap->Cvar_VariableValue("sv_running") &&
+		trap->Cvar_VariableValue("g_gametype") != GT_SIEGE);
 }
 
 const char *UI_GetModelWithSkin(char *model) {
@@ -8767,21 +8745,11 @@ static void UI_RunMenuScript(char **args)
 		} else if (Q_stricmp(name, "loadControls") == 0) {
 			Controls_GetConfig();
 		} else if (Q_stricmp(name, "refreshModTabs") == 0) {
-			//JAPRO - show the JAPLUS controls tab only when connected to a detected
-			//JA+ server, and JAPRO otherwise. In the disconnected main menu (controlsMenu)
-			//we don't know what we'll connect to next, so show both tabs.
-			//ui_isJAPlus/ui_isJAPro are refreshed by UI_UpdateCurrentServerInfo()
-			//on the relevant menu transitions.
 			menuDef_t *menu = Menu_GetFocused();
 			if (menu) {
-				if (menu->window.name && !Q_stricmp(menu->window.name, "controlsMenu")) {
-					Menu_ShowGroup(menu, "japlusbutton", qtrue);
-					Menu_ShowGroup(menu, "japrobutton", qtrue);
-				} else {
-					qboolean isJaPlus = ui_isJAPlus.integer ? qtrue : qfalse;
-					Menu_ShowGroup(menu, "japlusbutton", isJaPlus);
-					Menu_ShowGroup(menu, "japrobutton", isJaPlus ? qfalse : qtrue);
-				}
+				const qboolean mainMenu = menu->window.name && !Q_stricmp(menu->window.name, "controlsMenu");
+				Menu_ShowGroup(menu, "japlusbutton", mainMenu || trap->Cvar_VariableValue("ui_isJAPlus"));
+				Menu_ShowGroup(menu, "japrobutton", !mainMenu && trap->Cvar_VariableValue("ui_isJAPro"));
 			}
 		} else if (Q_stricmp(name, "clearError") == 0) {
 			trap->Cvar_Set("com_errorMessage", "");
