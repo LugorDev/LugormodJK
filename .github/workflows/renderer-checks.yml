@@ -27,7 +27,7 @@ jobs:
         run: >-
           cmake -S . -B build-client -DCMAKE_BUILD_TYPE=Release
           -DUseInternalLibs=ON -DUseInternalSDL2=OFF
-          -DBuildMPEngine=ON -DBuildMPDed=OFF -DBuildMPGame=OFF
+          -DBuildMPEngine=ON -DBuildMPDed=OFF
           -DBuildMPCGame=OFF -DBuildMPUI=OFF -DBuildDiscordRichPresence=OFF
           -DBuildMPRdVanilla=OFF -DBuildMPRend2=OFF -DBuildMPRdVulkan=ON
           -DCMAKE_DISABLE_FIND_PACKAGE_OpenGL=TRUE
@@ -69,7 +69,7 @@ jobs:
         run: >-
           cmake -S . -B build-vulkan -DCMAKE_BUILD_TYPE=Release
           -DUseInternalLibs=ON -DBuildMPEngine=OFF -DBuildMPDed=OFF
-          -DBuildMPGame=OFF -DBuildMPCGame=OFF -DBuildMPUI=OFF
+          -DBuildMPCGame=OFF -DBuildMPUI=OFF
           -DBuildMPRdVanilla=OFF -DBuildMPRend2=OFF -DBuildMPRdVulkan=ON
           -DBuildDiscordRichPresence=OFF
       - name: Build native Vulkan

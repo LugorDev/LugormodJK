@@ -137,11 +137,7 @@ configure_file(
     @ONLY
 )
 
-#    Add Game Project
-if(BuildMPGame)
-	add_subdirectory("${MPDir}/game")
-endif(BuildMPGame)
-
+# Shared movement and vehicle sources in game/ are compiled by cgame.
 #    Add CGame Project
 if(BuildMPCGame)
 	add_subdirectory("${MPDir}/cgame")
@@ -952,10 +948,6 @@ if(BuildMPDed)
 endif(BuildMPDed)
 
 set(GameLibsBuilt)
-if(BuildMPGame)
-	set(GameLibsBuilt ${GameLibsBuilt} ${MPGame})
-endif()
-
 if(BuildMPCGame)
 	set(GameLibsBuilt ${GameLibsBuilt} ${MPCGame})
 endif()
@@ -965,7 +957,7 @@ if(BuildMPUI)
 endif()
 
 include(InstallZIP)
-if(WIN32)
+if(WIN32 AND GameLibsBuilt)
 set(GameLibFullPaths)
 	if(MSVC)
 		foreach(GameLib ${GameLibsBuilt})
@@ -982,7 +974,7 @@ set(GameLibFullPaths)
 	endif()
 	add_zip_command(${BinsPk3}
 		FILES ${GameLibFullPaths}
-		DEPENDS "${GameLibsBuilt}")
+		DEPENDS ${GameLibsBuilt} "${CMAKE_CURRENT_SOURCE_DIR}/CMakeLists.txt")
 	add_custom_target(Bins
 		ALL
 		DEPENDS ${BinsPk3})
